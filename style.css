@@ -1,0 +1,49 @@
+body {
+  background: linear-gradient(135deg, #eef2f7, #dfe6ed);
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* NAVBAR */
+.navbar {
+  background: linear-gradient(90deg, #0d6efd, #0b5ed7);
+}
+
+/* CARDS */
+.card {
+  border: none;
+  border-radius: 20px;
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+/* CORES SEGURANÇA */
+.vermelho {
+  color: #dc3545;
+}
+
+.amarelo {
+  color: #ffc107;
+}
+
+.verde {
+  color: #198754;
+}
+
+/* BOTÕES */
+.btn-success {
+  background: #198754;
+  border: none;
+}
+
+.btn-success:hover {
+  background: #157347;
+}
+
+/* TABELA */
+table {
+  border-radius: 10px;
+  overflow: hidden;
+}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Segurança - Profissional</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  background:#eef2f7;
+  font-family: 'Segoe UI';
+}
+
+.card {
+  border:none;
+  border-radius:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+
+/* KPI */
+.kpi {
+  font-size:28px;
+  font-weight:bold;
+}
+
+.vermelho { color:#dc3545; }
+.amarelo { color:#ffc107; }
+.verde { color:#198754; }
+
+.titulo {
+  font-weight:600;
+  margin-bottom:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+<h3 class="mb-4">📊 Dashboard Segurança do Trabalho</h3>
+
+<!-- FILTRO -->
+<div class="card p-3 mb-4">
+  <div class="row">
+    <div class="col-md-4">
+      <label>Mês</label>
+      <select id="mes" class="form-select" onchange="atualizar()">
+        <option value="todos">Todos</option>
+        <option value="04">Abril</option>
+        <option value="03">Março</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="row text-center mb-4">
+
+  <div class="col-md-3">
+    <div class="card p-3">
+      <div class="titulo">Colaboradores</div>
+      <div class="kpi verde">120</div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card p-3">
+      <div class="titulo">Acidentes</div>
+      <div class="kpi vermelho" id="acidentes">0</div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card p-3">
+      <div class="titulo">Quase Acidentes</div>
+      <div class="kpi amarelo" id="quase">0</div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card p-3">
+      <div class="titulo">Taxa (%)</div>
+      <div class="kpi" id="taxa">0%</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- GRÁFICOS -->
+<div class="row">
+
+  <div class="col-md-8">
+    <div class="card p-3">
+      <div class="titulo">Evolução Mensal</div>
+      <canvas id="linha"></canvas>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="titulo">Distribuição</div>
+      <canvas id="pizza"></canvas>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+
+let dados = JSON.parse(localStorage.getItem("dados")) || [];
+
+let chartLinha, chartPizza;
+
+function atualizar(){
+
+  let mes = document.getElementById("mes").value;
+
+  let acidentes = 0;
+  let quase = 0;
+
+  let meses = [0,0,0,0,0,0,0,0,0,0,0,0];
+
+  dados.forEach(d => {
+    let m = parseInt(d.data.split("-")[1]) -1;
+
+    if(mes=="todos" || d.data.split("-")[1]==mes){
+
+      if(d.tipo=="Acidente"){
+        acidentes++;
+        meses[m]++;
+      } else {
+        quase++;
+      }
+
+    }
+  });
+
+  document.getElementById("acidentes").innerText = acidentes;
+  document.getElementById("quase").innerText = quase;
+
+  let total = acidentes + quase;
+  let taxa = total ? ((acidentes/120)*100).toFixed(1) : 0;
+
+  document.getElementById("taxa").innerText = taxa + "%";
+
+  gerarGraficos(meses, acidentes, quase);
+}
+
+function gerarGraficos(meses, acidentes, quase){
+
+  if(chartLinha) chartLinha.destroy();
+  if(chartPizza) chartPizza.destroy();
+
+  chartLinha = new Chart(document.getElementById("linha"), {
+    type:'line',
+    data:{
+      labels:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],
+      datasets:[{
+        label:'Acidentes',
+        data:meses,
+        borderColor:'red',
+        fill:false
+      }]
+    }
+  });
+
+  chartPizza = new Chart(document.getElementById("pizza"), {
+    type:'doughnut',
+    data:{
+      labels:['Acidentes','Quase'],
+      datasets:[{
+        data:[acidentes, quase],
+        backgroundColor:['red','orange']
+      }]
+    }
+  });
+
+}
+
+atualizar();
+
+</script>
+
+</body>
+</html>
